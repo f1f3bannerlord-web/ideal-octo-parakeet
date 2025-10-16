@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unblocked Games Hub</title>
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    background-color: #0f0f0f;
+    color: #f9f9f9;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  header {
+    background: #111;
+    color: white;
+    padding: 1rem 2rem;
+    font-size: 1.5rem;
+    font-weight: bold;
+    text-align: center;
+    border-bottom: 1px solid #222;
+  }
+  main {
+    flex: 1;
+    padding: 2rem;
+  }
+  .game-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1.5rem;
+  }
+  .game-card {
+    background: #1a1a1a;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+  }
+  .game-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 4px 15px rgba(255, 255, 255, 0.1);
+  }
+  .game-card img {
+    width: 100%;
+    height: 130px;
+    object-fit: cover;
+  }
+  .game-card h3 {
+    padding: 0.75rem;
+    margin: 0;
+    font-size: 1rem;
+    text-align: center;
+  }
+  .game-view {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+  }
+  .game-view iframe {
+    width: 90%;
+    height: 80vh;
+    border: none;
+    border-radius: 12px;
+    margin-top: 1rem;
+  }
+  .back-button {
+    background: #ff4747;
+    border: none;
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-size: 1rem;
+    cursor: pointer;
+    margin-top: 1rem;
+    transition: background 0.2s;
+  }
+  .back-button:hover {
+    background: #ff3030;
+  }
+  .loading {
+    text-align: center;
+    font-size: 1.2rem;
+    margin-top: 4rem;
+  }
+</style>
+</head>
+<body>
+<header>🎮 Unblocked Games Hub</header>
+<main>
+  <div id="gameList" class="game-grid"></div>
+  <div id="gameView" class="game-view">
+    <button class="back-button" onclick="showList()">← Back to Games</button>
+    <h2 id="gameTitle"></h2>
+    <iframe id="gameFrame" allowfullscreen></iframe>
+  </div>
+  <div id="loading" class="loading">Loading games...</div>
+</main>
+
+<script>
+const GAME_JSON_URL = "https://raw.githubusercontent.com/swarmintelli/Unblocked-Games-CDN/main/games.json";
+
+async function loadGames() {
+  try {
+    const res = await fetch(GAME_JSON_URL);
+    const data = await res.json();
+    const gameList = document.getElementById("gameList");
+    const loading = document.getElementById("loading");
+    loading.style.display = "none";
+
+    if (!data || !Array.isArray(data.games)) {
+      gameList.innerHTML = "<p>Game data not found.</p>";
+      return;
+    }
+
+    data.games.forEach(game => {
+      const card = document.createElement("div");
+      card.className = "game-card";
+      card.innerHTML = `
+        <img src="${game.game_image_icon || ''}" alt="${game.title}">
+        <h3>${game.title}</h3>
+      `;
+      card.onclick = () => showGame(game);
+      gameList.appendChild(card);
+    });
+  } catch (err) {
+    document.getElementById("loading").innerText = "Failed to load games.";
+    console.error(err);
+  }
+}
+
+function showGame(game) {
+  document.getElementById("gameList").style.display = "none";
+  document.getElementById("gameView").style.display = "flex";
+  document.getElementById("gameTitle").innerText = game.title;
+  document.getElementById("gameFrame").src = game.iframe;
+}
+
+function showList() {
+  document.getElementById("gameView").style.display = "none";
+  document.getElementById("gameList").style.display = "grid";
+  document.getElementById("gameFrame").src = "";
+}
+
+loadGames();
+</script>
+</body>
+</html>
